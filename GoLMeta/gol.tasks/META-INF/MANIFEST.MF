@@ -1,0 +1,29 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: gol.tasks
+Bundle-ManifestVersion: 2
+Bundle-Name: gol.tasks
+Bundle-Vendor: My Company
+Bundle-Version: 1.0.0.qualifier
+Bundle-SymbolicName: gol.tasks; singleton:=true
+Bundle-ActivationPolicy: lazy
+Require-Bundle: org.eclipse.xtext,
+ org.eclipse.xtext.xbase,
+ org.eclipse.equinox.common;bundle-version="3.19.0",
+ org.eclipse.emf.ecore,
+ org.eclipse.xtend.lib;bundle-version="2.44.0",
+ org.eclipse.xtext.xbase.lib;bundle-version="2.44.0",
+ org.eclipse.emf.common,
+ org.antlr.runtime;bundle-version="[3.2.0,3.2.1)"
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Export-Package: gol.tasks.generator,
+ gol.tasks.goLDSL,
+ gol.tasks.goLDSL.util,
+ gol.tasks.parser.antlr,
+ gol.tasks.parser.antlr.internal,
+ gol.tasks.scoping,
+ gol.tasks.goLDSL.impl,
+ gol.tasks.serializer,
+ gol.tasks,
+ gol.tasks.services,
+ gol.tasks.validation
+Import-Package: org.apache.log4j

@@ -1,0 +1,16 @@
+# Eclipse workspace state
+.metadata/
+
+# Compiled output
+bin/
+test-bin/
+target/
+*.class
+
+# Generated Xtext and Xtend sources
+src-gen/
+xtend-gen/
+/GoLMeta/gol.tasks/model/generated/
+
+# macOS
+.DS_Store

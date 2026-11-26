@@ -1,0 +1,29 @@
+grammar gol.tasks.GoLDSL with org.eclipse.xtext.common.Terminals
+
+generate goLDSL "http://www.tasks.gol/GoLDSL"
+
+Planning: personlist += PersonTasks*
+;
+PersonTasks: 'Person' name=ID tasks += Task+
+;
+Task: 'Task' action = Action
+'priority:' prio = INT
+('duration:' dl = INT unit = TimeUnit)?
+;
+Action: LunchAction | MeetingAction | PaperAction | PaymentAction
+;
+LunchAction: 'Lunch' location = ID
+;
+MeetingAction: 'Meeting' topic = STRING
+;
+PaperAction: 'Report' report = ID
+;
+PaymentAction: 'Pay' amount = INT 'euro'
+;
+
+enum TimeUnit:
+MINUTE = 'min' |
+HOUR = 'hour' |
+DAY = 'day' |
+WEEK = 'week'
+;

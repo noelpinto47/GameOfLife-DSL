@@ -1,0 +1,15 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: gol.tasks.ide
+Bundle-ManifestVersion: 2
+Bundle-Name: gol.tasks.ide
+Bundle-Vendor: My Company
+Bundle-Version: 1.0.0.qualifier
+Bundle-SymbolicName: gol.tasks.ide; singleton:=true
+Bundle-ActivationPolicy: lazy
+Require-Bundle: gol.tasks,
+ org.eclipse.xtext.ide,
+ org.eclipse.xtext.xbase.ide,
+ org.antlr.runtime;bundle-version="[3.2.0,3.2.1)"
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Export-Package: gol.tasks.ide.contentassist.antlr.internal,
+ gol.tasks.ide.contentassist.antlr
