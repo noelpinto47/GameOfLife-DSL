@@ -2,28 +2,35 @@ grammar gol.tasks.GoLDSL with org.eclipse.xtext.common.Terminals
 
 generate goLDSL "http://www.tasks.gol/GoLDSL"
 
-Planning: personlist += PersonTasks*
-;
-PersonTasks: 'Person' name=ID tasks += Task+
-;
-Task: 'Task' action = Action
-'priority:' prio = INT
-('duration:' dl = INT unit = TimeUnit)?
-;
-Action: LunchAction | MeetingAction | PaperAction | PaymentAction
-;
-LunchAction: 'Lunch' location = ID
-;
-MeetingAction: 'Meeting' topic = STRING
-;
-PaperAction: 'Report' report = ID
-;
-PaymentAction: 'Pay' amount = INT 'euro'
-;
+Model:
+    'grid' width=INT 'by' height=INT
+    'edges' edges=EdgeMode
+    (rules=Rules)?
+    (patterns+=PatternDef)*
+    (placements+=Placement)*;
 
-enum TimeUnit:
-MINUTE = 'min' |
-HOUR = 'hour' |
-DAY = 'day' |
-WEEK = 'week'
-;
+enum EdgeMode: dead | wrap;
+
+// ---- Evolution rules (defaults to Conway if omitted) ----
+Rules:
+    'rules' (rules+=Rule)+;
+
+Rule:
+    outcome=Outcome 'when' 'neighbors' op=Comparison count=INT;
+
+enum Outcome: dies | lives | born;
+enum Comparison: lt='<' | eq='=' | gt='>';
+
+// ---- Patterns ----
+// Custom pattern drawn as ASCII art: '#' = alive, '.' = dead
+PatternDef:
+    'pattern' name=ID (kind=PatternKind)? '{'
+        (rows+=STRING)+
+    '}';
+
+enum PatternKind: stillLife | oscillator | spaceship;
+
+Placement:
+    'place' pattern=[PatternDef] 'at' x=INT ',' y=INT;
+
+

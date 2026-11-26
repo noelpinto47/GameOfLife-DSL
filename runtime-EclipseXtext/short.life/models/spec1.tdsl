@@ -1,0 +1,28 @@
+grid 40 by 30
+edges wrap
+
+rules
+    dies when neighbors < 2
+    lives when neighbors = 2
+    lives when neighbors = 3
+    dies when neighbors > 3
+    born when neighbors = 3
+
+pattern block stillLife {
+    "##"
+    "##"
+}
+
+pattern blinker oscillator {
+    "###"
+}
+
+pattern glider spaceship {
+    ".#."
+    "..#"
+    "###"
+}
+
+place block at 2, 2
+place blinker at 10, 5
+place glider at 20, 10
