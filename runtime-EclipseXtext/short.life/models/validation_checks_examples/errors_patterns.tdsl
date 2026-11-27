@@ -2,11 +2,11 @@
  * Expected: 5 errors
  *   - row 2 of 'glider' contains 'x'                (gol.invalidPatternCharacter)
  *   - row 3 of 'glider' contains 'o' (use 'O')      (gol.invalidPatternCharacter)
- *   - both patterns named 'block'                   (duplicate name, 2 errors)
+ *   - both patterns named 'block'                   (gol.duplicatePatternName, 2 errors)
  *   - 'rotated 45'                                  (gol.invalidRotation)
  * and 1 warning
  *   - pattern 'nothing' has no live cells           (gol.emptyPattern)
- * Quick fixes: "Replace the invalid characters with '.'" and "Rotate by 90 degrees".
+ * Quick fix: "Change rotation to 90".
  */
 game BrokenPatterns
 

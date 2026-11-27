@@ -79,12 +79,11 @@ maximum.
 6. EXAMPLE MODELS
 
 The runtime project's models directory is
-runtime-EclipseXtext/short.life/models/. It currently contains conway.tdsl, a
-valid Conway example that demonstrates reusable patterns, fills, rotations,
-flips, and individual cells. The tracked models directory does not currently
-contain separate models demonstrating the validation diagnostics. The
-assignment asks for examples that trigger all implemented validation checks;
-add those demonstration models before submitting the runtime workspace.
+runtime-EclipseXtext/short.life/models/. It contains conway.tdsl, a valid Conway
+example demonstrating reusable patterns, fills, rotations, flips, and
+individual cells. The validation_checks_examples subdirectory contains models
+demonstrating the implemented validation diagnostics, including duplicate
+pattern names.
 
 7. HOW TO RUN
 

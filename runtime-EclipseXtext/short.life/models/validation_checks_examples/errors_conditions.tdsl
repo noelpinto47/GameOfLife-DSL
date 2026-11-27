@@ -1,6 +1,6 @@
 /*
  * A cell has between 0 and 8 neighbours.
- * Expected: 3 errors (gol.conditionNeverTrue), quick fix "Remove this condition"
+ * Expected: 3 errors (gol.conditionNeverTrue)
  *   - neighbours > 8, neighbours = 9 and neighbours < 0 can never be true
  *   - neighbours <= 8 is true for every cell
  * and 1 warning (gol.conflictingRules)

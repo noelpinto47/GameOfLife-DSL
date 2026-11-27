@@ -1,6 +1,6 @@
 /*
  * Expected: 3 errors (gol.outsideGrid), one for every placement that puts live cells
- * outside the 20 x 10 grid. Quick fixes: "Enlarge the grid to 26 x 13" or "Remove these cells".
+ * outside the 20 x 10 grid. Quick fix: enlarge the grid to 26 x 13.
  */
 game OffTheBoard
 

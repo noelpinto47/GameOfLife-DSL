@@ -5,9 +5,11 @@ package gol.tasks.tests
 
 import com.google.inject.Inject
 import gol.tasks.goLDSL.Game
+import gol.tasks.validation.GoLDSLValidator
 import org.eclipse.xtext.testing.InjectWith
 import org.eclipse.xtext.testing.extensions.InjectionExtension
 import org.eclipse.xtext.testing.util.ParseHelper
+import org.eclipse.xtext.testing.validation.ValidationTestHelper
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.^extension.ExtendWith
@@ -17,6 +19,9 @@ import org.junit.jupiter.api.^extension.ExtendWith
 class GoLDSLParsingTest {
 	@Inject
 	ParseHelper<Game> parseHelper
+
+	@Inject
+	ValidationTestHelper validationTestHelper
 	
 	@Test
 	def void loadModel() {
@@ -29,5 +34,21 @@ class GoLDSLParsingTest {
 		Assertions.assertNotNull(result)
 		val errors = result.eResource.errors
 		Assertions.assertTrue(errors.isEmpty, '''Unexpected errors: «errors.join(", ")»''')
+	}
+
+	@Test
+	def void duplicatePatternNamesAreReportedOnBothDeclarations() {
+		val model = parseHelper.parse('''
+			game DuplicatePatterns
+			grid 10 x 10
+			rules {}
+			pattern block { "OO" }
+			pattern block { "##" }
+			start {}
+		''')
+
+		val duplicateNameIssues = validationTestHelper.validate(model)
+			.filter[code == GoLDSLValidator.DUPLICATE_PATTERN_NAME]
+		Assertions.assertEquals(2, duplicateNameIssues.size)
 	}
 }

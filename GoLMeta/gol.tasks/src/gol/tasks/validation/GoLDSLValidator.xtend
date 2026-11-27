@@ -44,6 +44,7 @@ class GoLDSLValidator extends AbstractGoLDSLValidator {
 	public static val CELLS_NEVER_DIE = 'gol.cellsNeverDie'
 	public static val INVALID_PATTERN_CHARACTER = 'gol.invalidPatternCharacter'
 	public static val EMPTY_PATTERN = 'gol.emptyPattern'
+	public static val DUPLICATE_PATTERN_NAME = 'gol.duplicatePatternName'
 	public static val INVALID_ROTATION = 'gol.invalidRotation'
 	public static val OUTSIDE_GRID = 'gol.outsideGrid'
 	public static val OVERLAPPING_CELLS = 'gol.overlappingCells'
@@ -121,6 +122,16 @@ class GoLDSLValidator extends AbstractGoLDSLValidator {
 	}
 
 	// patterns
+
+	@Check
+	def checkUniquePatternNames(Game game) {
+		for (patterns : game.patterns.groupBy[name].values.filter[size > 1]) {
+			for (pattern : patterns) {
+				error('''Pattern name '«pattern.name»' is declared more than once in this game.''',
+					pattern, GoLDSLPackage.Literals.PATTERN__NAME, DUPLICATE_PATTERN_NAME)
+			}
+		}
+	}
 
 	@Check
 	def checkPatternRows(Pattern pattern) {
