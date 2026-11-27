@@ -1,0 +1,22 @@
+/*
+ * Legal rules that probably do not do what was intended.
+ * Expected: 4 warnings
+ *   - 'neighbours = 3' in the second 'born' rule repeats the first   (gol.redundantCondition)
+ *   - 'neighbours = 2' repeats 'neighbours < 3' in the same rule      (gol.redundantCondition)
+ *   - live cells with 3 neighbours both survive and die              (gol.conflictingRules)
+ *   - dead cells with 0 neighbours are born, the board flashes       (gol.bornWithoutNeighbours)
+ */
+game Contradictions
+
+grid 40 x 30
+
+rules {
+	born when neighbours = 3
+	born when neighbours = 3 or neighbours = 0
+	survive when neighbours < 3 or neighbours = 2 or neighbours = 3
+	die when neighbours >= 3
+}
+
+start {
+	cells (10, 10) (11, 10) (12, 10)
+}

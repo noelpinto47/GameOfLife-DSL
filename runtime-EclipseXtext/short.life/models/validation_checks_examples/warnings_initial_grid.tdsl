@@ -1,0 +1,24 @@
+/*
+ * Expected: 3 warnings
+ *   - the 150 x 100 grid does not fit on the screen           (gol.gridTooLarge)
+ *   - the blinker overlaps cells that the fill already set   (gol.overlappingCells)
+ *   - cell (1, 1) is listed twice                           (gol.overlappingCells)
+ */
+game Crowded
+
+grid 150 x 100
+
+rules {
+	born when neighbours = 3
+	survive when neighbours = 2 or neighbours = 3
+}
+
+pattern blinker {
+	"OOO"
+}
+
+start {
+	fill (10, 10) to (20, 12)
+	blinker at (19, 12)
+	cells (1, 1) (2, 2) (1, 1)
+}

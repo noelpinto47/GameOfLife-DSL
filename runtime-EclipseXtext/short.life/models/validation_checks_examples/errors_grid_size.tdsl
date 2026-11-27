@@ -1,0 +1,17 @@
+/*
+ * Expected: 2 errors
+ *   - "The grid must be at least 1 column wide."   (gol.gridTooSmall)
+ *   - "The grid must be at least 1 row high."      (gol.gridTooSmall)
+ */
+game NoBoard
+
+grid 0 x 0
+
+rules {
+	born when neighbours = 3
+	survive when neighbours = 2 or neighbours = 3
+}
+
+start {
+	cell (0, 0)
+}

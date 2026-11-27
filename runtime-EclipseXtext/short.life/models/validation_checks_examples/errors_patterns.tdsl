@@ -1,0 +1,45 @@
+/*
+ * Expected: 5 errors
+ *   - row 2 of 'glider' contains 'x'                (gol.invalidPatternCharacter)
+ *   - row 3 of 'glider' contains 'o' (use 'O')      (gol.invalidPatternCharacter)
+ *   - both patterns named 'block'                   (duplicate name, 2 errors)
+ *   - 'rotated 45'                                  (gol.invalidRotation)
+ * and 1 warning
+ *   - pattern 'nothing' has no live cells           (gol.emptyPattern)
+ * Quick fixes: "Replace the invalid characters with '.'" and "Rotate by 90 degrees".
+ */
+game BrokenPatterns
+
+grid 40 x 30
+
+rules {
+	born when neighbours = 3
+	survive when neighbours = 2 or neighbours = 3
+}
+
+pattern glider {
+	".O."
+	"..x"
+	"Ooo"
+}
+
+pattern block {
+	"OO"
+	"OO"
+}
+
+pattern block {
+	"##"
+	"##"
+}
+
+pattern nothing {
+	"..."
+	"..."
+}
+
+start {
+	glider at (5, 5)
+	block at (20, 20) rotated 45
+	nothing at (30, 5)
+}

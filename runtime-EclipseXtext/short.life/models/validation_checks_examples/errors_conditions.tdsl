@@ -1,0 +1,22 @@
+/*
+ * A cell has between 0 and 8 neighbours.
+ * Expected: 3 errors (gol.conditionNeverTrue), quick fix "Remove this condition"
+ *   - neighbours > 8, neighbours = 9 and neighbours < 0 can never be true
+ *   - neighbours <= 8 is true for every cell
+ * and 1 warning (gol.conflictingRules)
+ *   - live cells with 2 neighbours match both 'survive' and 'die'
+ */
+game ImpossibleRules
+
+grid 40 x 30
+
+rules {
+	born when neighbours = 3 or neighbours > 8
+	survive when neighbours = 2 or neighbours = 9
+	die when neighbours < 0
+	die when neighbours <= 8
+}
+
+start {
+	cells (10, 10) (11, 10) (12, 10)
+}

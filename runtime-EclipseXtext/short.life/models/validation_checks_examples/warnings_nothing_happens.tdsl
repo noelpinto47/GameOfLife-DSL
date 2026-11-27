@@ -1,0 +1,15 @@
+/*
+ * Expected: 3 warnings
+ *   - there is no 'born' rule                (gol.noBornRule)
+ *   - there is no 'survive' or 'die' rule    (gol.cellsNeverDie)
+ *   - the board starts empty                 (gol.emptyStart)
+ */
+game Nothing
+
+grid 40 x 30
+
+rules {
+}
+
+start {
+}

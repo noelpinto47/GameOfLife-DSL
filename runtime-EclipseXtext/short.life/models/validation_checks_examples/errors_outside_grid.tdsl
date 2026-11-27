@@ -1,0 +1,24 @@
+/*
+ * Expected: 3 errors (gol.outsideGrid), one for every placement that puts live cells
+ * outside the 20 x 10 grid. Quick fixes: "Enlarge the grid to 26 x 13" or "Remove these cells".
+ */
+game OffTheBoard
+
+grid 20 x 10
+
+rules {
+	born when neighbours = 3
+	survive when neighbours = 2 or neighbours = 3
+}
+
+pattern glider {
+	".O."
+	"..O"
+	"OOO"
+}
+
+start {
+	cells (5, 5) (20, 3)
+	fill (15, 8) to (25, 8)
+	glider at (18, 10)
+}
