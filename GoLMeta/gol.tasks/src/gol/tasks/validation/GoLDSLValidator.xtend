@@ -3,23 +3,204 @@
  */
 package gol.tasks.validation
 
+import java.util.HashMap
+import java.util.LinkedHashSet
+import org.eclipse.xtext.EcoreUtil2
+import org.eclipse.xtext.nodemodel.util.NodeModelUtils
+import org.eclipse.xtext.validation.Check
+import gol.tasks.goLDSL.Cells
+import gol.tasks.goLDSL.Condition
+import gol.tasks.goLDSL.Fill
+import gol.tasks.goLDSL.Game
+import gol.tasks.goLDSL.Grid
+import gol.tasks.goLDSL.GoLDSLPackage
+import gol.tasks.goLDSL.Pattern
+import gol.tasks.goLDSL.PatternPlacement
+import gol.tasks.goLDSL.Placement
+import gol.tasks.goLDSL.Rule
+import gol.tasks.goLDSL.RuleKind
+import gol.tasks.goLDSL.RuleSet
+import gol.tasks.goLDSL.Start
+import gol.tasks.util.Cell
+
+import static extension gol.tasks.util.GoLDSLExtensions.*
 
 /**
- * This class contains custom validation rules. 
+ * Checks that a Game of Life model makes sense.
  *
- * See https://www.eclipse.org/Xtext/documentation/303_runtime_concepts.html#validation
+ * Errors are things the game cannot run with (a cell outside the board, a condition that can never be
+ * true, a broken pattern). Warnings are legal models that probably do not do what the author intended.
  */
 class GoLDSLValidator extends AbstractGoLDSLValidator {
-	
-//	public static val INVALID_NAME = 'invalidName'
-//
-//	@Check
-//	def checkGreetingStartsWithCapital(Greeting greeting) {
-//		if (!Character.isUpperCase(greeting.name.charAt(0))) {
-//			warning('Name should start with a capital', 
-//					GoLDSLPackage.Literals.GREETING__NAME,
-//					INVALID_NAME)
-//		}
-//	}
-	
+
+	public static val GRID_TOO_SMALL = 'gol.gridTooSmall'
+	public static val GRID_TOO_LARGE = 'gol.gridTooLarge'
+	public static val CONDITION_NEVER_TRUE = 'gol.conditionNeverTrue'
+	public static val CONDITION_ALWAYS_TRUE = 'gol.conditionAlwaysTrue'
+	public static val REDUNDANT_CONDITION = 'gol.redundantCondition'
+	public static val CONFLICTING_RULES = 'gol.conflictingRules'
+	public static val BORN_WITHOUT_NEIGHBOURS = 'gol.bornWithoutNeighbours'
+	public static val NO_BORN_RULE = 'gol.noBornRule'
+	public static val CELLS_NEVER_DIE = 'gol.cellsNeverDie'
+	public static val INVALID_PATTERN_CHARACTER = 'gol.invalidPatternCharacter'
+	public static val EMPTY_PATTERN = 'gol.emptyPattern'
+	public static val INVALID_ROTATION = 'gol.invalidRotation'
+	public static val OUTSIDE_GRID = 'gol.outsideGrid'
+	public static val OVERLAPPING_CELLS = 'gol.overlappingCells'
+	public static val EMPTY_START = 'gol.emptyStart'
+
+	/** The game draws every cell as 10 x 10 pixels, so larger grids do not fit on a typical screen. */
+	public static val MAX_WIDTH = 140
+	public static val MAX_HEIGHT = 80
+
+	// grid
+
+	@Check
+	def checkGridSize(Grid grid) {
+		if (grid.width < 1)
+			error('The grid must be at least 1 column wide.', GoLDSLPackage.Literals.GRID__WIDTH, GRID_TOO_SMALL)
+		if (grid.height < 1)
+			error('The grid must be at least 1 row high.', GoLDSLPackage.Literals.GRID__HEIGHT, GRID_TOO_SMALL)
+		if (grid.width > MAX_WIDTH || grid.height > MAX_HEIGHT)
+			warning('''A «grid.width» x «grid.height» grid is drawn «grid.width * 10» x «grid.height * 10» pixels and will not fit on most screens; keep it within «MAX_WIDTH» x «MAX_HEIGHT».''',
+				null, GRID_TOO_LARGE)
+	}
+
+	// rules
+
+	@Check
+	def checkConditionCanMatch(Condition condition) {
+		val counts = condition.matchingCounts
+		if (counts.empty)
+			error('''A cell has between 0 and «MAX_NEIGHBOURS» neighbours, so 'neighbours «condition.operator» «condition.count»' is never true.''',
+				GoLDSLPackage.Literals.CONDITION__COUNT, CONDITION_NEVER_TRUE)
+		else if (counts.size == MAX_NEIGHBOURS + 1)
+			info('''A cell has between 0 and «MAX_NEIGHBOURS» neighbours, so 'neighbours «condition.operator» «condition.count»' is true for every cell.''',
+				GoLDSLPackage.Literals.CONDITION__COUNT, CONDITION_ALWAYS_TRUE)
+	}
+
+	@Check
+	def checkRedundantConditions(RuleSet ruleSet) {
+		for (kind : RuleKind.VALUES) {
+			val covered = newHashSet
+			for (condition : ruleSet.rulesOf(kind).flatMap[conditions]) {
+				val counts = condition.matchingCounts
+				if (!counts.empty && covered.containsAll(counts))
+					warning('''This condition is redundant: an earlier '«kind»' condition already covers «counts.describe» neighbours.''',
+						condition, null, REDUNDANT_CONDITION)
+				covered += counts
+			}
+		}
+	}
+
+	@Check
+	def checkConflictingRules(RuleSet ruleSet) {
+		val survive = ruleSet.countsFor(RuleKind.SURVIVE)
+		for (rule : ruleSet.rulesOf(RuleKind.DIE)) {
+			val conflicts = rule.matchingCounts.filter[survive.contains(it)]
+			if (!conflicts.empty)
+				warning('''Live cells with «conflicts.describe» neighbours match both a 'survive' rule and this 'die' rule; 'die' wins, so they die.''',
+					rule, GoLDSLPackage.Literals.RULE__KIND, CONFLICTING_RULES)
+		}
+	}
+
+	@Check
+	def checkBornWithoutNeighbours(Rule rule) {
+		if (rule.kind == RuleKind.BORN && rule.matchingCounts.contains(0))
+			warning('''Dead cells with 0 neighbours are born, so every empty area comes alive at once and the board flashes on and off.''',
+				GoLDSLPackage.Literals.RULE__KIND, BORN_WITHOUT_NEIGHBOURS)
+	}
+
+	@Check
+	def checkPopulationCanChange(RuleSet ruleSet) {
+		if (ruleSet.rulesOf(RuleKind.BORN).empty)
+			warning('''There is no 'born' rule, so dead cells never come alive and the population can only shrink.''',
+				null, NO_BORN_RULE)
+		if (ruleSet.rulesOf(RuleKind.SURVIVE).empty && ruleSet.rulesOf(RuleKind.DIE).empty)
+			warning('''There is no 'survive' or 'die' rule, so live cells never die.''', null, CELLS_NEVER_DIE)
+	}
+
+	// patterns
+
+	@Check
+	def checkPatternRows(Pattern pattern) {
+		var valid = true
+		for (index : 0 ..< pattern.rows.size) {
+			val row = pattern.rows.get(index)
+			val invalid = (0 ..< row.length).map[row.charAt(it)].filter[!aliveCharacter && !deadCharacter].toSet
+			if (!invalid.empty) {
+				valid = false
+				error('''Row «index + 1» contains «invalid.map["'" + it + "'"].join(', ')»; draw live cells with 'O', '#' or '*' and dead cells with '.', '-' or a space.''',
+					GoLDSLPackage.Literals.PATTERN__ROWS, index, INVALID_PATTERN_CHARACTER, String.valueOf(index))
+			}
+		}
+		if (valid && pattern.patternCells.empty)
+			warning('''Pattern '«pattern.name»' has no live cells, so placing it does nothing.''', GoLDSLPackage.Literals.PATTERN__NAME,
+				EMPTY_PATTERN)
+	}
+
+	// initial grid
+
+	@Check
+	def checkRotation(PatternPlacement placement) {
+		if (!VALID_ROTATIONS.contains(placement.rotation)) {
+			val nearest = Math.round(placement.rotation % 360 / 90.0) as int * 90 % 360
+			error('''Patterns can only be rotated by 90, 180 or 270 degrees.''', GoLDSLPackage.Literals.PATTERN_PLACEMENT__ROTATION,
+				INVALID_ROTATION, String.valueOf(nearest))
+		}
+	}
+
+	@Check
+	def checkInsideGrid(Placement placement) {
+		val game = EcoreUtil2.getContainerOfType(placement, Game)
+		val grid = game?.grid
+		if (grid === null || grid.width < 1 || grid.height < 1)
+			return
+		val outside = placement.liveCells.filter[!grid.contains(it)].toList
+		if (outside.empty)
+			return
+		val size = game.requiredGridSize
+		error('''«placement.subject» outside the «grid.width» x «grid.height» grid (x from 0 to «grid.width - 1», y from 0 to «grid.height - 1»): «outside.cellList».''',
+			null, OUTSIDE_GRID, String.valueOf(size.x), String.valueOf(size.y))
+	}
+
+	@Check
+	def checkOverlappingCells(Start start) {
+		val setBy = new HashMap<Cell, Placement>
+		for (placement : start.placements) {
+			val cells = placement.liveCells
+			val earlier = new LinkedHashSet(cells.filter[setBy.containsKey(it)].toList)
+			if (!earlier.empty) {
+				val line = NodeModelUtils.getNode(setBy.get(earlier.head)).startLine
+				warning('''«earlier.size» of these cells are already alive because of line «line»: «earlier.toList.cellList». Overlapping patterns usually destroy each other.''',
+					placement, null, OVERLAPPING_CELLS)
+			} else if (cells.toSet.size < cells.size) {
+				warning('''Some cells are listed more than once.''', placement, null, OVERLAPPING_CELLS)
+			}
+			cells.forEach[setBy.putIfAbsent(it, placement)]
+		}
+	}
+
+	@Check
+	def checkStartNotEmpty(Start start) {
+		if (start.placements.forall[liveCells.empty])
+			warning('''The board starts empty, so nothing will ever happen.''', null, EMPTY_START)
+	}
+
+	// helpers
+
+	def private dispatch subject(Cells cells) {
+		if (cells.cells.size == 1) 'This cell lies' else 'Some of these cells lie'
+	}
+
+	def private dispatch subject(Fill fill) {
+		'This fill reaches'
+	}
+
+	def private dispatch subject(PatternPlacement placement) '''Pattern '«placement.pattern?.name»' reaches'''
+
+	def private cellList(Iterable<Cell> cells) {
+		val shown = cells.take(5).map[label].join(', ')
+		if (cells.size > 5) '''«shown» and «cells.size - 5» more''' else shown
+	}
 }

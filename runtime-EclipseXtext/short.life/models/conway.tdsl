@@ -1,0 +1,59 @@
+/*
+ * Conway's Game of Life (B3/S23).
+ * A Gosper glider gun shoots a glider every 30 generations; next to it are a pulsar,
+ * a row of ten cells that grows into a pentadecathlon, a few gliders and a blinker.
+ */
+game Conway
+
+grid 100 x 60
+
+rules {
+	born when neighbours = 3
+	survive when neighbours = 2 or neighbours = 3
+}
+
+pattern gun {
+	"........................O..........."
+	"......................O.O..........."
+	"............OO......OO............OO"
+	"...........O...O....OO............OO"
+	"OO........O.....O...OO.............."
+	"OO........O...O.OO....O.O..........."
+	"..........O.....O.......O..........."
+	"...........O...O...................."
+	"............OO......................"
+}
+
+pattern pulsar {
+	"..OOO...OOO.."
+	"............."
+	"O....O.O....O"
+	"O....O.O....O"
+	"O....O.O....O"
+	"..OOO...OOO.."
+	"............."
+	"..OOO...OOO.."
+	"O....O.O....O"
+	"O....O.O....O"
+	"O....O.O....O"
+	"............."
+	"..OOO...OOO.."
+}
+
+// Moves one cell down and to the right every 4 generations.
+pattern glider {
+	".O."
+	"..O"
+	"OOO"
+}
+
+start {
+	gun at (2, 2)
+	pulsar at (70, 4)
+	fill (80, 30) to (89, 30)
+	glider at (60, 40) rotated 90
+	glider at (90, 45) flipped
+	glider at (40, 52) rotated 270
+	cells (20, 50) (21, 50) (22, 50)
+}
+ 

@@ -14,7 +14,6 @@ import javax.swing.*;
 public class GameOfLife extends JFrame implements ActionListener {
     private static final Dimension DEFAULT_WINDOW_SIZE = new Dimension(800, 600);
     private static final Dimension MINIMUM_WINDOW_SIZE = new Dimension(400, 400);
-    private static final int BLOCK_SIZE = 10;
  
     private JMenuBar mb_menu;
     private JMenu m_file, m_game, m_help;
@@ -167,25 +166,29 @@ public class GameOfLife extends JFrame implements ActionListener {
     }
  
     private class GameBoard extends JPanel implements ComponentListener, MouseListener, MouseMotionListener, Runnable {
-        private Dimension d_gameBoardSize = null;
+        private final Dimension d_gameBoardSize = new Dimension(RulesOfLife.GRID_WIDTH, RulesOfLife.GRID_HEIGHT);
         private ArrayList<Point> point = new ArrayList<Point>(0);
  
         public GameBoard() {
+            point.addAll(RulesOfLife.initialCells());
             // Add resizing listener
             addComponentListener(this);
             addMouseListener(this);
             addMouseMotionListener(this);
         }
  
-        private void updateArraySize() {
-            ArrayList<Point> removeList = new ArrayList<Point>(0);
-            for (Point current : point) {
-                if ((current.x > d_gameBoardSize.width-1) || (current.y > d_gameBoardSize.height-1)) {
-                    removeList.add(current);
-                }
-            }
-            point.removeAll(removeList);
-            repaint();
+        private int cellSize() {
+            return Math.max(1, Math.min(
+                    getWidth() / d_gameBoardSize.width,
+                    getHeight() / d_gameBoardSize.height));
+        }
+
+        private int gridLeft(int cellSize) {
+            return (getWidth() - d_gameBoardSize.width * cellSize) / 2;
+        }
+
+        private int gridTop(int cellSize) {
+            return (getHeight() - d_gameBoardSize.height * cellSize) / 2;
         }
  
         public void addPoint(int x, int y) {
@@ -196,9 +199,13 @@ public class GameOfLife extends JFrame implements ActionListener {
         }
  
         public void addPoint(MouseEvent me) {
-            int x = me.getPoint().x/10-1;
-            int y = me.getPoint().y/10-1;
-            if ((x >= 0) && (x < d_gameBoardSize.width) && (y >= 0) && (y < d_gameBoardSize.height)) {
+            int cellSize = cellSize();
+            int gridX = me.getX() - gridLeft(cellSize);
+            int gridY = me.getY() - gridTop(cellSize);
+            if (gridX >= 0 && gridX < d_gameBoardSize.width * cellSize
+                    && gridY >= 0 && gridY < d_gameBoardSize.height * cellSize) {
+                int x = gridX / cellSize;
+                int y = gridY / cellSize;
                 addPoint(x,y);
             }
         }
@@ -224,28 +231,33 @@ public class GameOfLife extends JFrame implements ActionListener {
         @Override
         public void paintComponent(Graphics g) {
             super.paintComponent(g);
+            int cellSize = cellSize();
+            int gridLeft = gridLeft(cellSize);
+            int gridTop = gridTop(cellSize);
             try {
                 for (Point newPoint : point) {
                     // Draw new point
                     g.setColor(Color.blue);
-                    g.fillRect(BLOCK_SIZE + (BLOCK_SIZE*newPoint.x), BLOCK_SIZE + (BLOCK_SIZE*newPoint.y), BLOCK_SIZE, BLOCK_SIZE);
+                    g.fillRect(gridLeft + cellSize * newPoint.x + 1,
+                            gridTop + cellSize * newPoint.y + 1,
+                            Math.max(1, cellSize - 1), Math.max(1, cellSize - 1));
                 }
             } catch (ConcurrentModificationException cme) {}
             // Setup grid
             g.setColor(Color.BLACK);
             for (int i=0; i<=d_gameBoardSize.width; i++) {
-                g.drawLine(((i*BLOCK_SIZE)+BLOCK_SIZE), BLOCK_SIZE, (i*BLOCK_SIZE)+BLOCK_SIZE, BLOCK_SIZE + (BLOCK_SIZE*d_gameBoardSize.height));
+                int x = gridLeft + i * cellSize;
+                g.drawLine(x, gridTop, x, gridTop + d_gameBoardSize.height * cellSize);
             }
             for (int i=0; i<=d_gameBoardSize.height; i++) {
-                g.drawLine(BLOCK_SIZE, ((i*BLOCK_SIZE)+BLOCK_SIZE), BLOCK_SIZE*(d_gameBoardSize.width+1), ((i*BLOCK_SIZE)+BLOCK_SIZE));
+                int y = gridTop + i * cellSize;
+                g.drawLine(gridLeft, y, gridLeft + d_gameBoardSize.width * cellSize, y);
             }
         }
  
         @Override
         public void componentResized(ComponentEvent e) {
-            // Setup the game board size with proper boundries
-            d_gameBoardSize = new Dimension(getWidth()/BLOCK_SIZE-2, getHeight()/BLOCK_SIZE-2);
-            updateArraySize();
+            repaint();
         }
         @Override
         public void componentMoved(ComponentEvent e) {}

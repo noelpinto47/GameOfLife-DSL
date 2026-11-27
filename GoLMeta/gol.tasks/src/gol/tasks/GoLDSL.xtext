@@ -2,35 +2,82 @@ grammar gol.tasks.GoLDSL with org.eclipse.xtext.common.Terminals
 
 generate goLDSL "http://www.tasks.gol/GoLDSL"
 
-Model:
-    'grid' width=INT 'by' height=INT
-    'edges' edges=EdgeMode
-    (rules=Rules)?
-    (patterns+=PatternDef)*
-    (placements+=Placement)*;
+/*
+ * A Game of Life experiment: a fixed-size grid, the evolution rules:
+ *
+ *   game Conway
+ *   grid 80 x 50
+ *   rules {
+ *       born    when neighbours = 3
+ *       survive when neighbours = 2 or neighbours = 3
+ *   }
+ *   pattern glider { ".O." "..O" "OOO" }
+ *   start {
+ *       glider at (2, 2)
+ *       cells (40, 20) (41, 20) (42, 20)
+ *   }
+ */
+Game:
+	'game' name=ID
+	grid=Grid
+	rules=RuleSet
+	patterns+=Pattern*
+	start=Start;
 
-enum EdgeMode: dead | wrap;
+/* Width (columns, x) and height (rows, y) of the board. */
+Grid:
+	'grid' width=INT 'x' height=INT;
 
-// ---- Evolution rules (defaults to Conway if omitted) ----
-Rules:
-    'rules' (rules+=Rule)+;
+/* rules */
 
+RuleSet:
+	{RuleSet} 'rules' '{' rules+=Rule* '}';
+
+/*
+ * born    - a dead cell comes alive
+ * survive - a live cell stays alive
+ * die     - a live cell dies (takes precedence over survive)
+ */
 Rule:
-    outcome=Outcome 'when' 'neighbors' op=Comparison count=INT;
+	kind=RuleKind 'when' conditions+=Condition ('or' conditions+=Condition)*;
 
-enum Outcome: dies | lives | born;
-enum Comparison: lt='<' | eq='=' | gt='>';
+enum RuleKind:
+	BORN='born' | SURVIVE='survive' | DIE='die';
 
-// ---- Patterns ----
-// Custom pattern drawn as ASCII art: '#' = alive, '.' = dead
-PatternDef:
-    'pattern' name=ID (kind=PatternKind)? '{'
-        (rows+=STRING)+
-    '}';
+Condition:
+	('neighbours' | 'neighbors') operator=Operator count=INT;
 
-enum PatternKind: stillLife | oscillator | spaceship;
+enum Operator:
+	LESS='<' | AT_MOST='<=' | EQUAL='=' | NOT_EQUAL='!=' | AT_LEAST='>=' | GREATER='>';
+
+/* patterns */
+
+/* Rows of a pattern drawn as text: 'O', '#' or '*' is alive, '.', '-' or a space is dead. */
+Pattern:
+	'pattern' name=ID '{' rows+=STRING+ '}';
+
+/* initial grid */
+
+Start:
+	{Start} 'start' '{' placements+=Placement* '}';
 
 Placement:
-    'place' pattern=[PatternDef] 'at' x=INT ',' y=INT;
+	Cells | Fill | PatternPlacement;
 
+/* One or more individual live cells. */
+Cells:
+	('cell' | 'cells') cells+=Coordinate+;
 
+/* A filled rectangle (or a line, if both corners share a row or column). */
+Fill:
+	'fill' from=Coordinate 'to' to=Coordinate;
+
+/* A pattern with its top-left corner at a position, optionally rotated clockwise and/or flipped. */
+PatternPlacement:
+	pattern=[Pattern] 'at' position=Coordinate
+	('rotated' rotation=INT)?
+	(flipped?='flipped')?;
+
+/* x is the column, y the row; (0, 0) is the top-left cell. */
+Coordinate:
+	'(' x=INT ',' y=INT ')';

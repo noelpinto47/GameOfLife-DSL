@@ -4,7 +4,7 @@
 package gol.tasks.tests
 
 import com.google.inject.Inject
-import gol.tasks.goLDSL.Model
+import gol.tasks.goLDSL.Game
 import org.eclipse.xtext.testing.InjectWith
 import org.eclipse.xtext.testing.extensions.InjectionExtension
 import org.eclipse.xtext.testing.util.ParseHelper
@@ -16,12 +16,15 @@ import org.junit.jupiter.api.^extension.ExtendWith
 @InjectWith(GoLDSLInjectorProvider)
 class GoLDSLParsingTest {
 	@Inject
-	ParseHelper<Model> parseHelper
+	ParseHelper<Game> parseHelper
 	
 	@Test
 	def void loadModel() {
 		val result = parseHelper.parse('''
-			Hello Xtext!
+			game Test
+			grid 1 x 1
+			rules {}
+			start {}
 		''')
 		Assertions.assertNotNull(result)
 		val errors = result.eResource.errors
