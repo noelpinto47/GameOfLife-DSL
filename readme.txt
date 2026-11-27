@@ -64,6 +64,9 @@ Generator: GoLMeta/gol.tasks/src/gol/tasks/generator/GoLDSLGenerator.xtend
 
 - Saving a .tdsl model generates or updates
   short.life/src-gen/GameOfLife/RulesOfLife.java.
+- Only conway.tdsl is the active generation model; other .tdsl files remain
+  available for validation but do not overwrite the runtime rules.
+- To run another experiment, edit conway.tdsl and save it.
 - The runtime project's classpath includes src-gen, so the generated class is
   compiled with the application; no manual copy is needed.
 - RulesOfLife provides the grid dimensions, initial live cells and evolution
@@ -126,9 +129,10 @@ Models directory: runtime-EclipseXtext/short.life/models/
 2. If needed, run GoLMeta/gol.tasks/src/gol/tasks/GenerateGoLDSL.mwe2
    as an MWE2 Workflow.
 3. Launch the runtime Eclipse application from the meta workspace.
-4. In the runtime instance, open short.life and edit or create a .tdsl model
-   in its models directory.
+4. In the runtime instance, open short.life and edit models/conway.tdsl.
 5. Save the model and allow the project to build. short.life then uses
    src-gen/GameOfLife/RulesOfLife.java.
-6. Run GameOfLife as a Java Application. Use Game > Reset to restore the
-   model's initial cells, then Game > Play to start the simulation.
+6. Run GameOfLife as a Java Application. The model's initial cells load when
+   the application starts. Game > Reset clears the board; restart the
+   application to load the initial cells again. Use Game > Play to start the
+   simulation.

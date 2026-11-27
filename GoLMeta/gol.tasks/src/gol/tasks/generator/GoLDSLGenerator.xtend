@@ -18,16 +18,19 @@ import gol.tasks.goLDSL.RuleSet
 import static extension gol.tasks.util.GoLDSLExtensions.*
 
 /**
- * Generates GameOfLife/RulesOfLife.java from a .tdsl model on save. The file contains the grid size,
- * the initial grid and the evolution rules; GameOfLife.java reads all three from it.
+ * Generates GameOfLife/RulesOfLife.java from the active model on save. The file contains the grid
+ * size, the initial grid and the evolution rules; GameOfLife.java reads all three from it.
  */
 class GoLDSLGenerator extends AbstractGenerator {
 
+	public static val ACTIVE_MODEL = 'conway.tdsl'
 	public static val RULES_OF_LIFE = 'GameOfLife/RulesOfLife.java'
 
 	override void doGenerate(Resource resource, IFileSystemAccess2 fsa, IGeneratorContext context) {
-		for (game : resource.contents.filter(Game)) {
-			fsa.generateFile(RULES_OF_LIFE, game.toRulesOfLife(resource.URI.lastSegment))
+		if (resource.URI.lastSegment == ACTIVE_MODEL) {
+			for (game : resource.contents.filter(Game)) {
+				fsa.generateFile(RULES_OF_LIFE, game.toRulesOfLife(resource.URI.lastSegment))
+			}
 		}
 	}
 
